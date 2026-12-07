@@ -1,0 +1,10 @@
+sim/
+*.vvp
+*.vcd
+*.fst
+*.wlf
+__pycache__/
+*.pyc
+work/
+transcript
+.vscode/
