@@ -32,6 +32,10 @@ module DATAPATH
     data_t WB_0;
     data_t WB_1;
 
+    logic  Sel_WB_Mem;
+    logic  Sel_WB_PC4;
+    logic  Sel_WB_Imm;
+
     logic Branch_Taken;
     logic Take_Target;
 
@@ -157,26 +161,31 @@ module DATAPATH
     );
 
 
+    assign Sel_WB_Mem = (ctrl.wb_sel == WB_MEM);
+    assign Sel_WB_PC4 = (ctrl.wb_sel == WB_PC4);
+    assign Sel_WB_Imm = (ctrl.wb_sel == WB_IMM);
+
+
     MUX #(.WIDTH(XLEN)) WB_MUX0 (
         .A(Alu_result),
         .B(Memory_Data),
-        .Sel(ctrl.wb_sel[0]),
+        .Sel(Sel_WB_Mem),
         .Y(WB_0)
     );
 
 
     MUX #(.WIDTH(XLEN)) WB_MUX1 (
-        .A(PC_Plus4),
-        .B(decoded.imm),
-        .Sel(ctrl.wb_sel[0]),
+        .A(WB_0),
+        .B(PC_Plus4),
+        .Sel(Sel_WB_PC4),
         .Y(WB_1)
     );
 
 
     MUX #(.WIDTH(XLEN)) WB_MUX2 (
-        .A(WB_0),
-        .B(WB_1),
-        .Sel(ctrl.wb_sel[1]),
+        .A(WB_1),
+        .B(decoded.imm),
+        .Sel(Sel_WB_Imm),
         .Y(Write_Back)
     );
 
