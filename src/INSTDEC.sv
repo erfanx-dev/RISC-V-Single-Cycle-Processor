@@ -26,35 +26,37 @@ module INSTDEC
 
             OP_IMM, LOAD, JALR: begin
                 decoded.format = I_TYPE;
-                decoded.imm = $signed(inst.I.imm);
+                decoded.imm = {{(XLEN-12){inst.raw[31]}}, inst.raw[31:20]};
             end
 
             STORE: begin
                 decoded.format = S_TYPE;
 
-                decoded.imm = $signed({
-                    inst.S.imm_11_5,
-                    inst.S.imm_4_0
-                });
+                decoded.imm = {
+                    {(XLEN-12){inst.raw[31]}},
+                    inst.raw[31:25],
+                    inst.raw[11:7]
+                };
             end
 
             BRANCH: begin
                 decoded.format = B_TYPE;
 
-                decoded.imm = $signed({
-                    inst.B.imm_12,
-                    inst.B.imm_11,
-                    inst.B.imm_10_5,
-                    inst.B.imm_4_1,
+                decoded.imm = {
+                    {(XLEN-13){inst.raw[31]}},
+                    inst.raw[31],
+                    inst.raw[7],
+                    inst.raw[30:25],
+                    inst.raw[11:8],
                     1'b0
-                });
+                };
             end
 
             LUI, AUIPC: begin
                 decoded.format = U_TYPE;
 
                 decoded.imm = {
-                    inst.U.imm_31_12,
+                    inst.raw[31:12],
                     12'b0
                 };
             end
@@ -62,13 +64,14 @@ module INSTDEC
             JAL: begin
                 decoded.format = J_TYPE;
 
-                decoded.imm = $signed({
-                    inst.J.imm_20,
-                    inst.J.imm_19_12,
-                    inst.J.imm_11,
-                    inst.J.imm_10_1,
+                decoded.imm = {
+                    {(XLEN-21){inst.raw[31]}},
+                    inst.raw[31],
+                    inst.raw[19:12],
+                    inst.raw[20],
+                    inst.raw[30:21],
                     1'b0
-                });
+                };
             end
 
             MISC_MEM, SYSTEM: begin
